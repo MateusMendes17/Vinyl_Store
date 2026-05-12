@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vinyl Haven | My Profile</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&family=Playfair+Display:ital@1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .profile-page {
+        min-height: 100vh;
+        padding-top: 80px;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+      }
+      .profile-page::before {
+        content: "";
+        position: fixed;
+        bottom: -20%;
+        left: -15%;
+        width: 700px;
+        height: 700px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.025);
+        box-shadow:
+          0 0 0 60px rgba(255, 255, 255, 0.01),
+          0 0 0 130px rgba(255, 255, 255, 0.01),
+          0 0 0 210px rgba(255, 255, 255, 0.007);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .profile-page::after {
+        content: "";
+        position: fixed;
+        top: 15%;
+        right: 0;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 61, 46, 0.05) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+        z-index: 0;
+      }
+      .profile-sidebar {
+        position: sticky;
+        top: 80px;
+        height: calc(100vh - 80px);
+        padding: 3rem 2rem;
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 1;
+        animation: fadeUp 0.7s 0.1s both;
+      }
+      .profile-avatar-lg {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent) 0%, #8b1a10 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 2.2rem;
+        color: white;
+        letter-spacing: 2px;
+        margin-bottom: 1.2rem;
+        position: relative;
+        box-shadow:
+          0 0 0 6px rgba(255, 61, 46, 0.1),
+          0 0 0 12px rgba(255, 61, 46, 0.05),
+          0 16px 40px rgba(255, 61, 46, 0.2);
+        animation: avatarPop 0.8s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      @keyframes avatarPop {
+        from {
+          transform: scale(0.7);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .sidebar-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.4rem;
+        letter-spacing: 2px;
+        text-align: center;
+        margin-bottom: 0.2rem;
+      }
+      .sidebar-email {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-align: center;
+        margin-bottom: 1.2rem;
+      }
+      .sidebar-role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.28rem 0.85rem;
+        border-radius: 50px;
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 2.5rem;
+      }
+      .sidebar-role-badge.admin {
+        background: rgba(255, 61, 46, 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(255, 61, 46, 0.25);
+      }
+      .sidebar-role-badge.employee {
+        background: rgba(99, 102, 241, 0.12);
+        color: #818cf8;
+        border: 1px solid rgba(99, 102, 241, 0.25);
+      }
+      .sidebar-role-badge.customer {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+      }
+      .sidebar-nav {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        flex: 1;
+      }
+      .sidebar-nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.7rem 1rem;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.25s ease;
+        border: 1px solid transparent;
+        background: none;
+        font-family: "DM Sans", sans-serif;
+        text-align: left;
+        width: 100%;
+      }
+      .sidebar-nav-btn:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .sidebar-nav-btn.active {
+        color: var(--text);
+        background: rgba(255, 61, 46, 0.07);
+        border-color: rgba(255, 61, 46, 0.15);
+      }
+      .nav-btn-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+        transition: background 0.25s;
+      }
+      .sidebar-nav-btn.active .nav-btn-icon,
+      .sidebar-nav-btn:hover .nav-btn-icon {
+        background: rgba(255, 61, 46, 0.14);
+      }
+      .sidebar-footer {
+        width: 100%;
+        padding-top: 1.4rem;
+        border-top: 1px solid var(--border);
+      }
+      .sidebar-signout {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.7rem 1rem;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.25s ease;
+        border: none;
+        background: none;
+        font-family: "DM Sans", sans-serif;
+      }
+      .sidebar-signout:hover {
+        color: var(--accent);
+        background: rgba(255, 61, 46, 0.06);
+      }
+      .profile-main {
+        padding: 3.5rem 4rem 6rem;
+        z-index: 1;
+        position: relative;
+      }
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2.2rem;
+        padding-bottom: 1.2rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .section-head h1 {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 2.4rem;
+        letter-spacing: 3px;
+        line-height: 1;
+      }
+      .section-head h1 em {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        color: var(--accent);
+      }
+      .data-block {
+        margin-bottom: 2.5rem;
+      }
+      .data-block-label {
+        font-size: 0.66rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      .data-block-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.9rem;
+      }
+      .info-card {
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.1rem 1.3rem;
+        transition:
+          border-color 0.3s,
+          background 0.3s;
+        animation: fadeUp 0.5s both;
+      }
+      .info-card.wide {
+        grid-column: 1 / -1;
+      }
+      .info-card label {
+        display: block;
+        font-size: 0.66rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+      }
+      .info-val {
+        font-size: 0.95rem;
+        color: var(--text);
+      }
+      .info-val.accent {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .info-val.muted {
+        color: var(--text-muted);
+        font-style: italic;
+      }
+      #editSection,
+      #ordersSection,
+      #wishlistSection {
+        display: none;
+        animation: fadeUp 0.5s both;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.85rem;
+        margin-bottom: 0;
+      }
+      .form-grid .full {
+        grid-column: 1 / -1;
+      }
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.32rem;
+      }
+      .form-field label {
+        font-size: 0.66rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+      .form-field input {
+        width: 100%;
+        padding: 0.82rem 1rem;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.88rem;
+        outline: none;
+        margin: 0;
+      }
+      .form-actions {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+      }
+      .btn-save {
+        flex: 1;
+        padding: 1rem 2rem;
+        background: var(--accent);
+        border: none;
+        color: white;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .btn-cancel-form {
+        padding: 1rem 1.5rem;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .order-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .order-header {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+      }
+      .order-id {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.5rem;
+        color: var(--text);
+        letter-spacing: 1px;
+      }
+      .order-date {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+      .order-status {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 50px;
+        text-transform: uppercase;
+        font-weight: bold;
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+      }
+      .order-item-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .order-item {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+      .order-item img {
+        width: 50px;
+        height: 50px;
+        border-radius: 6px;
+        object-fit: cover;
+      }
+      .order-item-details h4 {
+        font-size: 0.9rem;
+        margin-bottom: 0.2rem;
+      }
+      .order-item-details p {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+      .order-total {
+        text-align: right;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.8rem;
+        color: var(--accent);
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+      }
+
+      /* Wishlist specific styles */
+      .wishlist-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.5rem;
+      }
+      .wish-item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1rem;
+        position: relative;
+        animation: fadeUp 0.5s both;
+      }
+      .wish-item img {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        object-fit: cover;
+        margin-bottom: 0.8rem;
+        transition: transform 0.3s;
+      }
+      .wish-item img:hover {
+        transform: scale(1.05);
+      }
+      .wish-item h4 {
+        font-size: 0.9rem;
+        margin-bottom: 0.2rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .wish-item p {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 0.8rem;
+      }
+      .wish-item .wish-price {
+        color: var(--accent);
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.2rem;
+      }
+      .remove-wish {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(0, 0, 0, 0.6);
+        border: none;
+        color: white;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        z-index: 2;
+        transition: background 0.3s;
+      }
+      .remove-wish:hover {
+        background: var(--accent);
+      }
+
+      @media (max-width: 900px) {
+        .profile-page {
+          grid-template-columns: 1fr;
+        }
+        .profile-sidebar {
+          position: relative;
+          top: 0;
+          height: auto;
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+        }
+        .sidebar-nav,
+        .sidebar-footer {
+          display: none;
+        }
+        .profile-main {
+          padding: 2rem 1.5rem 4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="logo">VINYL <span>HAVEN</span></div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/shop">Shop</a></li>
+        <li id="loginItem"><a href="/login" class="login-btn">Login</a></li>
+      </ul>
+    </nav>
+
+    <div class="profile-page">
+      <aside class="profile-sidebar">
+        <div class="profile-avatar-lg" id="avatarInitial">?</div>
+        <p class="sidebar-name" id="sidebarName">Loading…</p>
+        <p class="sidebar-email" id="sidebarEmail">Loading…</p>
+        <span class="sidebar-role-badge customer" id="sidebarRole"
+          >Customer</span
+        >
+
+        <nav class="sidebar-nav">
+          <button
+            class="sidebar-nav-btn active"
+            id="navView"
+            onclick="showSection('view')"
+          >
+            <span class="nav-btn-icon">◉</span> Account Info
+          </button>
+          <button
+            class="sidebar-nav-btn"
+            id="navOrders"
+            onclick="showSection('orders')"
+          >
+            <span class="nav-btn-icon">📦</span> Order History
+          </button>
+          <button
+            class="sidebar-nav-btn"
+            id="navWishlist"
+            onclick="showSection('wishlist')"
+          >
+            <span class="nav-btn-icon">❤️</span> My Wishlist
+          </button>
+          <button
+            class="sidebar-nav-btn"
+            id="navEdit"
+            onclick="showSection('edit')"
+          >
+            <span class="nav-btn-icon">✎</span> Edit Profile
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="sidebar-signout" onclick="logout()">
+            <span style="font-size: 1rem">⏻</span> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      <main class="profile-main">
+        <div id="viewSection">
+          <div class="section-head">
+            <h1>My <em>Profile</em></h1>
+            <button class="btn-sm solid" onclick="showSection('edit')">
+              Edit Profile
+            </button>
+          </div>
+          <div class="data-block">
+            <p class="data-block-label">Personal Information</p>
+            <div class="info-grid">
+              <div class="info-card">
+                <label>Full Name</label>
+                <div class="info-val" id="profileName">—</div>
+              </div>
+              <div class="info-card">
+                <label>Email</label>
+                <div class="info-val" id="profileEmail">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="data-block">
+            <p class="data-block-label">Shipping Details</p>
+            <div class="info-grid">
+              <div class="info-card wide">
+                <label>Street Address</label>
+                <div class="info-val" id="viewAddress">—</div>
+              </div>
+              <div class="info-card">
+                <label>City</label>
+                <div class="info-val" id="viewCity">—</div>
+              </div>
+              <div class="info-card">
+                <label>Postal Code</label>
+                <div class="info-val" id="viewZip">—</div>
+              </div>
+              <div class="info-card">
+                <label>Country</label>
+                <div class="info-val" id="viewCountry">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ordersSection">
+          <div class="section-head">
+            <h1>Order <em>History</em></h1>
+          </div>
+          <div id="ordersContainer">
+            <div class="empty-state">Loading orders...</div>
+          </div>
+        </div>
+
+        <div id="wishlistSection">
+          <div class="section-head">
+            <h1>My <em>Wishlist</em></h1>
+          </div>
+          <div id="wishlistContainer" class="wishlist-grid">
+            <div class="empty-state">Loading your favorites...</div>
+          </div>
+        </div>
+
+        <div id="editSection">
+          <div class="section-head">
+            <h1>Edit <em>Profile</em></h1>
+            <button class="btn-sm" onclick="showSection('view')">← Back</button>
+          </div>
+          <form id="updateForm">
+            <div class="data-block">
+              <p class="data-block-label">Personal Information</p>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Full Name</label
+                  ><input type="text" id="editName" required />
+                </div>
+                <div class="form-field">
+                  <label>Email Address</label
+                  ><input type="email" id="editEmail" required />
+                </div>
+              </div>
+            </div>
+            <div class="data-block">
+              <p class="data-block-label">Shipping Details</p>
+              <div class="form-grid">
+                <div class="form-field full">
+                  <label>Street Address</label
+                  ><input type="text" id="editAddress" />
+                </div>
+                <div class="form-field">
+                  <label>City</label><input type="text" id="editCity" />
+                </div>
+                <div class="form-field">
+                  <label>Postal Code</label><input type="text" id="editZip" />
+                </div>
+                <div class="form-field">
+                  <label>Country</label><input type="text" id="editCountry" />
+                </div>
+              </div>
+            </div>
+            <div class="data-block">
+              <p class="data-block-label">Change Password — Optional</p>
+              <div class="form-grid">
+                <div class="form-field full">
+                  <label>Current Password</label
+                  ><input type="password" id="currentPass" />
+                </div>
+                <div class="form-field">
+                  <label>New Password</label
+                  ><input type="password" id="newPass" />
+                </div>
+                <div class="form-field">
+                  <label>Confirm Password</label
+                  ><input type="password" id="confirmPass" />
+                </div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-save" id="saveBtn">
+                Save Changes
+              </button>
+              <button
+                type="button"
+                class="btn-cancel-form"
+                onclick="showSection('view')"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <script src="vinyl-interactions.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+      function showSection(s) {
+        document.getElementById("viewSection").style.display =
+          s === "view" ? "block" : "none";
+        document.getElementById("editSection").style.display =
+          s === "edit" ? "block" : "none";
+        document.getElementById("ordersSection").style.display =
+          s === "orders" ? "block" : "none";
+        document.getElementById("wishlistSection").style.display =
+          s === "wishlist" ? "block" : "none";
+
+        document
+          .getElementById("navView")
+          .classList.toggle("active", s === "view");
+        document
+          .getElementById("navEdit")
+          .classList.toggle("active", s === "edit");
+        document
+          .getElementById("navOrders")
+          .classList.toggle("active", s === "orders");
+        document
+          .getElementById("navWishlist")
+          .classList.toggle("active", s === "wishlist");
+
+        if (s === "orders") fetchOrderHistory();
+        if (s === "wishlist") fetchWishlist();
+      }
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const userStr = localStorage.getItem("user");
+        if (!userStr) return (window.location.href = "/login");
+        const user = JSON.parse(userStr);
+
+        document.getElementById("avatarInitial").textContent = user.name
+          .substring(0, 2)
+          .toUpperCase();
+        document.getElementById("sidebarName").textContent = user.name;
+        document.getElementById("sidebarEmail").textContent = user.email || "";
+        document.getElementById("profileName").textContent = user.name;
+        document.getElementById("profileEmail").textContent =
+          user.email || "Not set";
+
+        document.getElementById("editName").value = user.name;
+        document.getElementById("editEmail").value = user.email || "";
+
+        try {
+          const res = await fetch(`/api/user/profile/${user.id}`);
+          if (res.ok) {
+            const db = await res.json();
+            document.getElementById("viewAddress").textContent =
+              db.address || "—";
+            document.getElementById("viewCity").textContent = db.city || "—";
+            document.getElementById("viewZip").textContent =
+              db.postal_code || "—";
+            document.getElementById("viewCountry").textContent =
+              db.country || "—";
+
+            document.getElementById("editAddress").value = db.address || "";
+            document.getElementById("editCity").value = db.city || "";
+            document.getElementById("editZip").value = db.postal_code || "";
+            document.getElementById("editCountry").value = db.country || "";
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      });
+
+      async function fetchWishlist() {
+        const container = document.getElementById("wishlistContainer");
+        const user = JSON.parse(localStorage.getItem("user"));
+
+        try {
+          const res = await fetch(`/api/user/wishlist/${user.id}`);
+          const items = await res.json();
+
+          if (!items || items.length === 0) {
+            container.innerHTML =
+              '<div class="empty-state" style="grid-column: 1/-1;">Your wishlist is empty. ❤️</div>';
+            return;
+          }
+
+          container.innerHTML = "";
+          items.forEach((v) => {
+            container.innerHTML += `
+                        <div class="wish-item">
+                            <button class="remove-wish" onclick="removeWish(${v.id})">&times;</button>
+                            <img src="${v.cover_image || "https://via.placeholder.com/300"}" onclick="window.location.href='/product?id=${v.id}'" style="cursor:pointer">
+                            <h4>${v.title}</h4>
+                            <p>${v.artist}</p>
+                            <div class="wish-price">$${v.price}</div>
+                            <button class="btn-sm solid" onclick="addToCart(${v.id})" style="width:100%; margin-top:10px">Add to Cart</button>
+                        </div>
+                    `;
+          });
+        } catch (err) {
+          container.innerHTML =
+            '<div class="empty-state">Error loading wishlist.</div>';
+        }
+      }
+
+      async function removeWish(vinylId) {
+        const user = JSON.parse(localStorage.getItem("user"));
+        try {
+          const res = await fetch("/api/user/wishlist/toggle", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: user.id, vinylId: vinylId }),
+          });
+          if (res.ok) {
+            showToast("Removed from wishlist", "info");
+            fetchWishlist();
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function fetchOrderHistory() {
+        const container = document.getElementById("ordersContainer");
+        const userStr = localStorage.getItem("user");
+        if (!userStr) return;
+        const user = JSON.parse(userStr);
+
+        try {
+          const res = await fetch(`/api/user/orders/${user.id}`);
+          const orders = await res.json();
+
+          if (!orders || orders.length === 0) {
+            container.innerHTML =
+              '<div class="empty-state">You have not placed any orders yet.</div>';
+            return;
+          }
+
+          container.innerHTML = "";
+          orders.forEach((order) => {
+            const date = new Date(order.created_at).toLocaleDateString(
+              "en-US",
+              { year: "numeric", month: "long", day: "numeric" },
+            );
+
+            let itemsHtml = "";
+            if (order.items && order.items.length > 0) {
+              order.items.forEach((item) => {
+                itemsHtml += `
+                                <div class="order-item">
+                                    <img src="${item.cover_image || "https://via.placeholder.com/50"}" alt="${item.title}">
+                                    <div class="order-item-details">
+                                        <h4>${item.title}</h4>
+                                        <p>${item.artist} — Qty: ${item.quantity}</p>
+                                    </div>
+                                    <div style="margin-left:auto; font-size:0.9rem; font-weight:bold;">$${item.price}</div>
+                                </div>
+                            `;
+              });
+            }
+
+            container.innerHTML += `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <div class="order-id">Order #${order.id}</div>
+                                    <div class="order-date">${date}</div>
+                                </div>
+                                <div><span class="order-status">${order.status}</span></div>
+                            </div>
+                            <div class="order-item-list">
+                                ${itemsHtml}
+                            </div>
+                            <div class="order-total">Total: $${order.total}</div>
+                        </div>
+                    `;
+          });
+        } catch (err) {
+          container.innerHTML =
+            '<div class="empty-state">Error loading orders.</div>';
+        }
+      }
+
+      document
+        .getElementById("updateForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const me = JSON.parse(localStorage.getItem("user"));
+          const btn = document.getElementById("saveBtn");
+
+          btn.textContent = "Saving…";
+          btn.disabled = true;
+
+          try {
+            const authRes = await fetch("/api/auth/update", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: me.id,
+                fullName: document.getElementById("editName").value,
+                email: document.getElementById("editEmail").value,
+                currentPassword: document.getElementById("currentPass").value,
+                newPassword: document.getElementById("newPass").value,
+              }),
+            });
+
+            if (!authRes.ok) {
+              const err = await authRes.json();
+              if (typeof showToast === "function")
+                showToast("Error: " + (err.message || err.error), "error");
+              else alert("Error: " + (err.message || err.error));
+              btn.textContent = "Save Changes";
+              btn.disabled = false;
+              return;
+            }
+
+            await fetch(`/api/user/profile/shipping/${me.id}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                address: document.getElementById("editAddress").value,
+                city: document.getElementById("editCity").value,
+                postalCode: document.getElementById("editZip").value,
+                country: document.getElementById("editCountry").value,
+              }),
+            });
+
+            const result = await authRes.json();
+            me.name = result.user.name;
+            me.email = result.user.email;
+            localStorage.setItem("user", JSON.stringify(me));
+
+            if (typeof showToast === "function")
+              showToast("Profile updated successfully!", "success");
+            btn.textContent = "✓ Saved!";
+            btn.classList.add("success");
+            setTimeout(() => window.location.reload(), 1000);
+          } catch (err) {
+            if (typeof showToast === "function")
+              showToast("Server error.", "error");
+            else alert("Server error.");
+            btn.textContent = "Save Changes";
+            btn.disabled = false;
+          }
+        });
+    </script>
+  </body>
+</html>

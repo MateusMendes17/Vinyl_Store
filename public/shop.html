@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinyl Haven | Full Catalog</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <style>
+
+        /* ── Shop hero header ── */
+        .shop-hero {
+            padding: 140px 8% 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated grid background */
+        .shop-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(ellipse 100% 100% at 50% 0%, black, transparent 80%);
+            animation: gridShift 25s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Accent glow top-right */
+        .shop-hero::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 5%;
+            width: 500px; height: 300px;
+            background: radial-gradient(ellipse, rgba(255,61,46,0.07) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .shop-hero-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .shop-hero-left {
+            animation: fadeUp 0.8s 0.1s both;
+        }
+
+        .shop-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.8rem;
+        }
+
+        .shop-eyebrow::before {
+            content: '';
+            width: 22px; height: 1px;
+            background: var(--accent);
+        }
+
+        .shop-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.5rem, 7vw, 6.5rem);
+            line-height: 0.88;
+            letter-spacing: 3px;
+        }
+
+        .shop-title em {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--accent);
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        /* Catalog count */
+        .shop-count-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            animation: fadeUp 0.8s 0.25s both;
+        }
+
+        .shop-count-badge span {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            color: var(--text);
+            line-height: 1;
+            letter-spacing: 2px;
+        }
+
+        .shop-count-badge small {
+            font-size: 0.7rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* ── Sticky filter bar ── */
+        .filter-bar {
+            position: sticky;
+            top: 72px;
+            z-index: 50;
+            padding: 1rem 8%;
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            flex-wrap: wrap;
+            background: rgba(8,8,8,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            animation: fadeDown 0.7s 0.3s both;
+        }
+
+        .filter-search {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .filter-search::before {
+            content: '⌕';
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .filter-search input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.6rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+            margin: 0;
+        }
+
+        .filter-search input:focus {
+            border-color: rgba(255,61,46,0.4);
+            background: rgba(255,61,46,0.03);
+            box-shadow: 0 0 0 3px rgba(255,61,46,0.07);
+        }
+
+        .filter-search input::placeholder { color: var(--text-muted); font-size: 0.82rem; }
+
+        .filter-select {
+            padding: 0.75rem 1.1rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--text-sub);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.82rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            min-width: 160px;
+        }
+
+        .filter-select:focus { border-color: rgba(255,61,46,0.4); }
+        .filter-select option { background: #111; color: var(--text); }
+
+        /* Filter pills */
+        .filter-pill {
+            padding: 0.65rem 1.2rem;
+            border-radius: 50px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .filter-pill:hover,
+        .filter-pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        /* Results count */
+        .results-count {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .results-count strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* Sort dropdown */
+        .sort-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .sort-select {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .sort-select option { background: #111; }
+
+        /* ── Grid area ── */
+        .catalog-area {
+            padding: 2.5rem 8% 8rem;
+        }
+
+        /* Empty / no results */
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 5rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .no-results-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.2;
+            display: block;
+        }
+
+        .no-results p {
+            font-size: 0.9rem;
+            letter-spacing: 0.06em;
+        }
+
+        /* ── View toggle ── */
+        .view-toggle {
+            display: flex;
+            gap: 0.3rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 3px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .view-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .view-btn.active {
+            background: rgba(255,255,255,0.07);
+            color: var(--text);
+        }
+
+        /* List view override */
+        .vinyl-grid.list-view {
+            grid-template-columns: 1fr;
+            gap: 0.7rem;
+        }
+
+        .vinyl-grid.list-view .vinyl-card {
+            flex-direction: row;
+            align-items: center;
+            padding: 0.85rem 1.2rem;
+            gap: 1.2rem;
+            border-radius: 12px;
+        }
+
+        .vinyl-grid.list-view .vinyl-card-img-wrap {
+            width: 56px;
+            min-width: 56px;
+            aspect-ratio: 1;
+            margin-bottom: 0;
+            border-radius: 8px;
+        }
+
+        .vinyl-grid.list-view .vinyl-card h3 {
+            font-size: 0.95rem;
+            margin-bottom: 0.1rem;
+        }
+
+        .vinyl-grid.list-view .artist-name {
+            margin-bottom: 0;
+            font-size: 0.75rem;
+        }
+
+        .vinyl-grid.list-view .vinyl-card-info {
+            border-top: none;
+            padding-top: 0;
+            margin: 0;
+            margin-left: auto;
+            gap: 1.5rem;
+        }
+
+        .vinyl-grid.list-view .add-cart-btn {
+            width: auto;
+            padding: 0.55rem 1.2rem;
+            white-space: nowrap;
+            font-size: 0.72rem;
+        }
+
+        /* Skeleton loader */
+        .skeleton-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.1rem 1.1rem 1.4rem;
+            animation: skeletonPulse 1.5s ease-in-out infinite;
+        }
+
+        .skeleton-img {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            margin-bottom: 1rem;
+        }
+
+        .skeleton-line {
+            height: 12px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.05);
+            margin-bottom: 0.6rem;
+        }
+
+        .skeleton-line.short { width: 60%; }
+
+        @keyframes skeletonPulse {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.5; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .shop-hero { padding: 120px 5% 3rem; }
+            .shop-hero-inner { flex-direction: column; align-items: flex-start; }
+            .shop-count-badge { align-items: flex-start; }
+            .filter-bar { padding: 1rem 5%; top: 60px; }
+            .catalog-area { padding: 2rem 5% 6rem; }
+            .results-count, .sort-wrap, .view-toggle { display: none; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">VINYL <span>HAVEN</span></div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="/">Home</a></li>
+            <li><a href="/shop" style="color:var(--text);font-weight:600">Shop</a></li>
+            <li id="loginItem"><a href="/login" class="login-btn">Login</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Header -->
+    <div class="shop-hero">
+        <div class="shop-hero-inner">
+            <div class="shop-hero-left">
+                <p class="shop-eyebrow">Explore the Collection</p>
+                <h1 class="shop-title">Full<br><em>Catalog</em></h1>
+            </div>
+            <div class="shop-count-badge">
+                <span id="totalCount">—</span>
+                <small>Vinyls Available</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-search">
+            <input type="text" id="searchInput" onkeyup="filterVinyls()" placeholder="Search album or artist…">
+        </div>
+
+        <select class="filter-select" id="artistSelect" onchange="filterVinyls()">
+            <option value="">All Artists</option>
+        </select>
+
+        <button id="stockToggleBtn" class="filter-pill" onclick="toggleStockFilter()">
+            In Stock Only
+        </button>
+
+        <div class="sort-wrap">
+            Sort:
+            <select class="sort-select" id="sortSelect" onchange="filterVinyls()">
+                <option value="default">Default</option>
+                <option value="price-asc">Price ↑</option>
+                <option value="price-desc">Price ↓</option>
+                <option value="alpha">A – Z</option>
+                <option value="stock">Most Stock</option>
+            </select>
+        </div>
+
+        <span class="results-count" id="resultsCount"><strong>—</strong> results</span>
+
+        <div class="view-toggle">
+            <button class="view-btn active" id="gridBtn" onclick="setView('grid')" title="Grid view">⊞</button>
+            <button class="view-btn" id="listBtn" onclick="setView('list')" title="List view">☰</button>
+        </div>
+    </div>
+
+    <!-- Catalog Grid -->
+    <div class="catalog-area">
+        <div class="vinyl-grid" id="vinylGrid">
+            <!-- Skeleton loaders while data loads -->
+            ${Array(8).fill(`
+                <div class="skeleton-card">
+                    <div class="skeleton-img"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                </div>
+            `).join('')}
+        </div>
+    </div>
+
+    <script src="vinyl-interactions.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // ── View toggle ──
+        function setView(mode) {
+            const grid    = document.getElementById('vinylGrid');
+            const gridBtn = document.getElementById('gridBtn');
+            const listBtn = document.getElementById('listBtn');
+            if (mode === 'list') {
+                grid.classList.add('list-view');
+                listBtn.classList.add('active');
+                gridBtn.classList.remove('active');
+            } else {
+                grid.classList.remove('list-view');
+                gridBtn.classList.add('active');
+                listBtn.classList.remove('active');
+            }
+        }
+
+        // ── Sort override — hook into drawGrid ──
+        const _origDrawGrid = drawGrid;
+
+        // Patch drawGrid to support sort + count badge
+        window.drawGrid = function () {
+            const grid = document.getElementById('vinylGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const term    = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const artist  = (document.getElementById('artistSelect')?.value || '');
+            const sortVal = document.getElementById('sortSelect')?.value || 'default';
+
+            let filtered = globalVinyls.filter(v => {
+                const titleMatch  = (v.title  || '').toLowerCase().includes(term);
+                const artMatch    = (v.artist || '').toLowerCase().includes(term);
+                const selArt      = artist === '' || (v.artist || '').toLowerCase() === artist;
+                const stockMatch  = showOnlyInStock ? v.stock_quantity > 0 : true;
+                return (titleMatch || artMatch) && selArt && stockMatch;
+            });
+
+            // Sort
+            if (sortVal === 'price-asc')  filtered.sort((a,b) => a.price - b.price);
+            if (sortVal === 'price-desc') filtered.sort((a,b) => b.price - a.price);
+            if (sortVal === 'alpha')      filtered.sort((a,b) => a.title.localeCompare(b.title));
+            if (sortVal === 'stock')      filtered.sort((a,b) => b.stock_quantity - a.stock_quantity);
+
+            // Results count
+            const rc = document.getElementById('resultsCount');
+            if (rc) rc.innerHTML = `<strong>${filtered.length}</strong> result${filtered.length !== 1 ? 's' : ''}`;
+
+            if (!filtered.length) {
+                grid.innerHTML = `
+                    <div class="no-results">
+                        <span class="no-results-icon">◎</span>
+                        <p>No vinyls match your search.</p>
+                    </div>`;
+                return;
+            }
+
+            // Preserve list-view class
+            const isListView = grid.classList.contains('list-view');
+
+            filtered.forEach((v, i) => {
+                const card = createCardHTML(v, i);
+                grid.appendChild(card);
+            });
+
+            if (isListView) grid.classList.add('list-view');
+        };
+
+        // Update total count badge when data loads
+        const _origRenderVinyls = renderVinyls;
+        window.renderVinyls = async function () {
+            await _origRenderVinyls();
+            const tc = document.getElementById('totalCount');
+            if (tc && globalVinyls.length) tc.textContent = globalVinyls.length;
+        };
+
+        // Skeleton removal on first load handled by drawGrid replacing innerHTML
+    </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinyl Haven | Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+
+    <nav class="navbar">
+        <div class="logo">VINYL <span>HAVEN</span></div>
+        <ul class="nav-links">
+            <li><a href="/">Back to Store</a></li>
+            <li><a href="/profile">My Profile</a></li>
+            <li><a href="#" onclick="logout()" class="logout-btn">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="glass-container panel" style="margin-top:100px;margin-bottom:3rem">
+
+        <!-- USER LIST VIEW -->
+        <div id="manageUsersSection">
+            <div class="panel-header">
+                <h2>Admin <span>Dashboard</span></h2>
+                <button onclick="switchView('createUserSection')" class="btn-sm solid">+ New User</button>
+            </div>
+
+            <div class="search-wrap">
+                <input type="text" id="searchInput" onkeyup="filterUsers()" placeholder="Search by name, email or role…">
+            </div>
+
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="5"><div class="empty-state">Loading users…</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CREATE USER VIEW -->
+        <div id="createUserSection" style="display:none">
+            <div class="panel-header">
+                <h2>Create <span>New User</span></h2>
+                <button onclick="switchView('manageUsersSection')" class="btn-sm">← Back</button>
+            </div>
+            <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1.5rem">Add an employee or admin directly to the system.</p>
+
+            <form id="newUserForm">
+                <input type="text"     id="newName"  placeholder="Full Name"      required>
+                <input type="email"    id="newEmail" placeholder="Email Address"  required>
+                <input type="password" id="newPass"  placeholder="Password"       required>
+
+                <label class="form-label" style="margin-top:0.4rem">Account Role</label>
+                <select id="newRole" class="role-select" style="width:100%!important;padding:0.9rem 1.1rem!important;margin-bottom:0.9rem!important">
+                    <option value="3">Customer</option>
+                    <option value="2">Employee</option>
+                    <option value="1">Administrator</option>
+                </select>
+
+                <div style="display:flex;gap:0.75rem;margin-top:1.5rem">
+                    <button type="submit" class="cta-button" style="flex:1;border-radius:10px">Create User</button>
+                    <button type="button" onclick="switchView('manageUsersSection')" class="btn-sm" style="flex:1;border-radius:10px;padding:0.9rem">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <script src="vinyl-interactions.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userStr = localStorage.getItem('user');
+            if (!userStr) return window.location.href = '/login';
+            const user = JSON.parse(userStr);
+            if (user.role !== 1) { alert('Access Denied!'); window.location.href = '/'; return; }
+            fetchUsers();
+        });
+
+        function switchView(id) {
+            document.getElementById('manageUsersSection').style.display = 'none';
+            document.getElementById('createUserSection').style.display  = 'none';
+            document.getElementById(id).style.display = 'block';
+        }
+
+        const roleLabels = { 1: 'Admin', 2: 'Employee', 3: 'Customer' };
+        const roleClass  = { 1: 'admin', 2: 'employee', 3: 'customer' };
+
+        async function fetchUsers() {
+            try {
+                const res   = await fetch('/api/admin/users');
+                const users = await res.json();
+                const tbody = document.getElementById('usersTableBody');
+                tbody.innerHTML = '';
+
+                const me = JSON.parse(localStorage.getItem('user'));
+
+                users.forEach(u => {
+                    const isMe = u.id === me.id;
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="td-id">#${u.id}</td>
+                            <td class="td-name">${u.full_name} ${isMe ? '<span style="font-size:0.7rem;color:var(--accent);font-weight:700;margin-left:4px">(you)</span>' : ''}</td>
+                            <td style="color:var(--text-sub);font-size:0.85rem">${u.email}</td>
+                            <td>
+                                ${isMe
+                                    ? `<span class="role-badge ${roleClass[u.role_id] || 'customer'}">${roleLabels[u.role_id] || 'Customer'}</span>`
+                                    : `<select class="role-select" onchange="changeRole(${u.id}, this.value)">
+                                            <option value="1" ${u.role_id===1?'selected':''}>Admin</option>
+                                            <option value="2" ${u.role_id===2?'selected':''}>Employee</option>
+                                            <option value="3" ${u.role_id===3?'selected':''}>Customer</option>
+                                       </select>`
+                                }
+                            </td>
+                            <td>
+                                ${!isMe
+                                    ? `<button onclick="deleteUser(${u.id})" class="btn-sm danger">Delete</button>`
+                                    : '—'
+                                }
+                            </td>
+                        </tr>`;
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        async function changeRole(userId, newRoleId) {
+            if (!confirm('Change this user\'s role?')) { fetchUsers(); return; }
+            try {
+                const res    = await fetch(`/api/admin/users/${userId}/role`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ roleId: newRoleId }) });
+                const result = await res.json();
+                if (!res.ok) alert('Error: ' + result.error);
+            } catch (err) { console.error(err); }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Are you sure you want to delete this user?')) return;
+            try {
+                const res = await fetch(`/api/admin/users/${id}`, { method:'DELETE' });
+                if (res.ok) fetchUsers();
+                else alert('Error deleting user.');
+            } catch (err) { console.error(err); }
+        }
+
+        function filterUsers() {
+            const filter = document.getElementById('searchInput').value.toLowerCase();
+            const rows   = document.querySelectorAll('#usersTableBody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length < 4) return;
+                const text = Array.from(cells).map(c => c.textContent).join(' ').toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            });
+        }
+
+        document.getElementById('newUserForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const data = {
+                fullName: document.getElementById('newName').value,
+                email:    document.getElementById('newEmail').value,
+                password: document.getElementById('newPass').value,
+                roleId:   parseInt(document.getElementById('newRole').value)
+            };
+            try {
+                const res    = await fetch('/api/admin/users', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+                const result = await res.json();
+                if (res.ok) {
+                    document.getElementById('newUserForm').reset();
+                    switchView('manageUsersSection');
+                    fetchUsers();
+                } else {
+                    alert(result.message || 'Error creating user.');
+                }
+            } catch (err) { console.error(err); }
+        });
+    </script>
+</body>
+</html>

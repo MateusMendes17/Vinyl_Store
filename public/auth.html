@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinyl Haven | Access</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+
+    <div class="glass-container">
+
+        <div class="auth-logo">VINYL <span>HAVEN</span></div>
+
+        <!-- LOGIN -->
+        <div class="auth-box" id="loginForm">
+            <h2>Welcome <span style="color:var(--accent)">Back</span></h2>
+            <p>Login to manage your vinyl collection.</p>
+
+            <form id="doLogin">
+                <input type="email" id="loginEmail" placeholder="Email Address" required>
+                <input type="password" id="loginPass" placeholder="Password" required>
+                <div class="center-btn" style="margin-top:0.5rem">
+                    <button type="submit" class="cta-button" style="width:100%;border-radius:10px">Login</button>
+                </div>
+            </form>
+
+            <p class="toggle-text">Don't have an account? <span onclick="toggleAuth()">Register here</span></p>
+        </div>
+
+        <!-- REGISTER -->
+        <div class="auth-box" id="registerForm" style="display:none">
+            <h2>Join the <span style="color:var(--accent)">Club</span></h2>
+            <p>Start your journey into high-fidelity sound.</p>
+
+            <form id="doRegister">
+                <input type="text"     id="regName"  placeholder="Full Name"      required>
+                <input type="email"    id="regEmail" placeholder="Email Address"  required>
+                <input type="password" id="regPass"  placeholder="Password"       required>
+                <div class="center-btn" style="margin-top:0.5rem">
+                    <button type="submit" class="cta-button" style="width:100%;border-radius:10px">Create Account</button>
+                </div>
+            </form>
+
+            <p class="toggle-text">Already a member? <span onclick="toggleAuth()">Login here</span></p>
+        </div>
+
+    </div>
+
+    <script src="vinyl-interactions.js"></script>
+    <script>
+        function toggleAuth() {
+            const login = document.getElementById('loginForm');
+            const reg   = document.getElementById('registerForm');
+            const isLogin = login.style.display !== 'none';
+            login.style.display = isLogin ? 'none' : 'block';
+            reg.style.display   = isLogin ? 'block' : 'none';
+        }
+
+        document.getElementById('doRegister').addEventListener('submit', async e => {
+            e.preventDefault();
+            const data = {
+                fullName: document.getElementById('regName').value,
+                email:    document.getElementById('regEmail').value,
+                password: document.getElementById('regPass').value,
+                roleId: 3
+            };
+            try {
+                const res    = await fetch('/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+                const result = await res.json();
+                alert(result.message || result.error);
+                if (res.ok) toggleAuth();
+            } catch (err) { console.error(err); }
+        });
+
+        document.getElementById('doLogin').addEventListener('submit', async e => {
+            e.preventDefault();
+            const data = {
+                email:    document.getElementById('loginEmail').value,
+                password: document.getElementById('loginPass').value
+            };
+            try {
+                const res    = await fetch('/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+                const result = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                    window.location.href = '/';
+                } else {
+                    alert(result.message);
+                }
+            } catch (err) { console.error(err); }
+        });
+    </script>
+</body>
+</html>

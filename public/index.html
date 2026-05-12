@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinyl Haven | Premium Store</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <style>
+
+        /* ══════════════════════════════════════
+           FEATURED SECTION
+        ══════════════════════════════════════ */
+        .featured {
+            padding: 5rem 0 6rem;
+            position: relative;
+        }
+
+        .featured::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 8%; right: 8%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+
+        /* Header row */
+        .featured-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 8%;
+            margin-bottom: 2.5rem;
+            animation: fadeUp 0.7s 0.1s both;
+        }
+
+        .featured-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            letter-spacing: 4px;
+            line-height: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .featured-title::before {
+            content: '';
+            width: 9px; height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 14px var(--accent);
+            flex-shrink: 0;
+        }
+
+        .featured-title em {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--accent);
+            font-size: 0.88em;
+            letter-spacing: 2px;
+        }
+
+        .featured-link {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: color 0.3s, gap 0.3s;
+            padding-bottom: 0.2rem;
+            border-bottom: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .featured-link::after { content: '→'; transition: transform 0.3s; }
+        .featured-link:hover  { color: var(--accent); border-bottom-color: var(--accent); gap: 0.7rem; }
+        .featured-link:hover::after { transform: translateX(3px); }
+
+        /* ── Carousel shell ── */
+        .carousel-shell {
+            position: relative;
+            width: 100%;
+        }
+
+        /* Soft fade masks on both edges */
+        .carousel-shell::before,
+        .carousel-shell::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 2.5rem;
+            width: 100px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .carousel-shell::before {
+            left: 0;
+            background: linear-gradient(to right, var(--bg) 0%, transparent 100%);
+        }
+
+        .carousel-shell::after {
+            right: 0;
+            background: linear-gradient(to left, var(--bg) 0%, transparent 100%);
+        }
+
+        /* ── Track ── */
+        .vinyl-carousel {
+            display: flex;
+            gap: 1.4rem;
+            overflow-x: auto;
+            padding: 1.5rem 8% 1rem;
+            width: 100%;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .vinyl-carousel::-webkit-scrollbar { display: none; }
+
+        /* ── Carousel card overrides ── */
+        .vinyl-carousel .vinyl-card {
+            min-width: 236px;
+            max-width: 236px;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition:
+                transform 0.45s cubic-bezier(0.16,1,0.3,1),
+                box-shadow 0.45s ease,
+                border-color 0.45s ease;
+            will-change: transform;
+        }
+
+        .vinyl-carousel .vinyl-card:hover {
+            transform: translateY(-16px) scale(1.03);
+            box-shadow:
+                0 2px 0 rgba(255,61,46,0.2),
+                0 30px 60px rgba(0,0,0,0.75),
+                0 0 0 1px rgba(255,61,46,0.12);
+            border-color: rgba(255,61,46,0.4);
+        }
+
+        /* ── Arrow buttons ── */
+        .carousel-arrow {
+            position: absolute;
+            top: calc(50% - 1.25rem);
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: rgba(10,10,10,0.92);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(12px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .carousel-shell:hover .carousel-arrow {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .carousel-arrow:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            box-shadow: 0 0 20px var(--accent-glow);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .carousel-arrow.prev { left: 14px; }
+        .carousel-arrow.next { right: 14px; }
+
+        /* ── Dot indicators ── */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.4rem;
+            margin-top: 1.6rem;
+            animation: fadeUp 0.6s 0.4s both;
+        }
+
+        .carousel-dot {
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+            padding: 0;
+        }
+
+        .carousel-dot.active {
+            background: var(--accent);
+            width: 22px;
+            border-radius: 3px;
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        /* Paused pill */
+        .carousel-paused-label {
+            position: absolute;
+            bottom: 1.2rem;
+            right: 8%;
+            font-size: 0.62rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            opacity: 0;
+            transition: opacity 0.4s;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .carousel-paused-label::before {
+            content: '';
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: #f59e0b;
+            box-shadow: 0 0 6px rgba(245,158,11,0.7);
+        }
+
+        .carousel-shell:hover .carousel-paused-label { opacity: 1; }
+
+        @media (max-width: 768px) {
+            .carousel-arrow { display: none; }
+            .carousel-shell::before,
+            .carousel-shell::after { width: 40px; }
+            .vinyl-carousel {
+                padding: 1.5rem 5% 1rem;
+                gap: 1rem;
+            }
+            .vinyl-carousel .vinyl-card {
+                min-width: 200px;
+                max-width: 200px;
+            }
+            .featured-header { padding: 0 5%; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">VINYL <span>HAVEN</span></div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Home</a></li>
+            <li><a href="/shop">Shop</a></li>
+            <li id="loginItem"><a href="/login" class="login-btn">Login</a></li>
+        </ul>
+    </nav>
+
+    <header id="home" class="hero">
+        <div class="hero-content">
+            <p class="hero-eyebrow">Premium Vinyl Collection</p>
+            <h1>Spin the <br><span class="word-italic">Music</span></h1>
+            <p>Discover rare editions and timeless classics in our curated collection.</p>
+            <div class="hero-actions">
+                <a href="/shop" style="text-decoration:none"><button class="cta-button">Explore Collection</button></a>
+                <a href="/shop" class="cta-secondary">Browse shop</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="vinyl-wrapper">
+                <div class="vinyl-disc">
+                    <div class="vinyl-label">VH</div>
+                    <div class="vinyl-shine"></div>
+                </div>
+                <div class="hero-stats">
+                    <span>500+</span>
+                    <small>Vinyls in stock</small>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="shop" class="featured">
+
+        <div class="featured-header">
+            <h2 class="featured-title">Our Best <em>Vinyls</em></h2>
+            <a href="/shop" class="featured-link">View full catalog</a>
+        </div>
+
+        <div class="carousel-shell">
+            <button class="carousel-arrow prev" id="carouselPrev">&#8592;</button>
+            <button class="carousel-arrow next" id="carouselNext">&#8594;</button>
+            <div class="vinyl-carousel" id="vinylCarousel"></div>
+            <div class="carousel-paused-label">Paused</div>
+        </div>
+
+        <div class="carousel-dots" id="carouselDots"></div>
+
+    </section>
+
+    <script src="vinyl-interactions.js"></script>
+    <script src="script.js"></script>
+    <script>
+    // ════════════════════════════════════════
+    //  Premium Carousel Override
+    // ════════════════════════════════════════
+    const CARD_WIDTH   = 236 + 22; // card + gap (px)
+    const SCROLL_SPD   = 0.85;
+    let   _paused      = false;
+    let   _rafId       = null;
+    let   _activeDot   = 0;
+
+    window.drawCarousel = function () {
+        const track = document.getElementById('vinylCarousel');
+        if (!track) return;
+        track.innerHTML = '';
+
+        const vinyls = globalVinyls.slice(0, 10);
+        if (!vinyls.length) return;
+
+        // Real cards
+        vinyls.forEach((v, i) => track.appendChild(createCardHTML(v, i)));
+
+        // Clone first N for infinite feel
+        const clones = Math.min(vinyls.length, 5);
+        for (let i = 0; i < clones; i++) {
+            const clone = track.children[i].cloneNode(true);
+            const vid   = vinyls[i].id;
+            clone.onclick = e => {
+                if (!e.target.closest('.add-cart-btn'))
+                    window.location.href = `/product?id=${vid}`;
+            };
+            track.appendChild(clone);
+        }
+
+        _buildDots(vinyls.length);
+        _attachArrows(track, vinyls.length);
+    };
+
+    window.startAutoScroll = function () {
+        const track = document.getElementById('vinylCarousel');
+        if (!track || autoScrollStarted) return;
+        autoScrollStarted = true;
+
+        track.style.scrollSnapType = 'none';
+        track.style.scrollBehavior = 'auto';
+
+        function frame() {
+            if (!_paused) {
+                track.scrollLeft += SCROLL_SPD;
+                // Loop back seamlessly
+                if (track.scrollLeft >= globalVinyls.slice(0,10).length * CARD_WIDTH)
+                    track.scrollLeft = 0;
+                _syncDot(track);
+            }
+            _rafId = requestAnimationFrame(frame);
+        }
+
+        _rafId = requestAnimationFrame(frame);
+
+        track.addEventListener('mouseenter', () => { _paused = true; });
+        track.addEventListener('mouseleave', () => { _paused = false; });
+    };
+
+    function _syncDot(track) {
+        const idx = Math.round(track.scrollLeft / CARD_WIDTH) % (globalVinyls.slice(0,10).length);
+        if (idx === _activeDot) return;
+        _activeDot = idx;
+        document.querySelectorAll('.carousel-dot').forEach((d, i) => {
+            d.classList.toggle('active', i === idx);
+        });
+    }
+
+    function _buildDots(count) {
+        const wrap = document.getElementById('carouselDots');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+            const d = document.createElement('button');
+            d.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+            d.setAttribute('aria-label', `Go to slide ${i + 1}`);
+            d.onclick = () => _jumpTo(i);
+            wrap.appendChild(d);
+        }
+    }
+
+    function _jumpTo(idx) {
+        const track = document.getElementById('vinylCarousel');
+        if (!track) return;
+        _paused = true;
+        track.style.scrollBehavior = 'smooth';
+        track.scrollLeft = idx * CARD_WIDTH;
+        setTimeout(() => {
+            track.style.scrollBehavior = 'auto';
+            _paused = false;
+        }, 520);
+    }
+
+    function _attachArrows(track, total) {
+        const prev = document.getElementById('carouselPrev');
+        const next = document.getElementById('carouselNext');
+
+        const step = () => {
+            _paused = true;
+            setTimeout(() => { _paused = false; }, 600);
+        };
+
+        if (prev) prev.addEventListener('click', () => {
+            step();
+            track.style.scrollBehavior = 'smooth';
+            track.scrollLeft -= CARD_WIDTH * 2;
+            setTimeout(() => { track.style.scrollBehavior = 'auto'; }, 520);
+        });
+
+        if (next) next.addEventListener('click', () => {
+            step();
+            track.style.scrollBehavior = 'smooth';
+            track.scrollLeft += CARD_WIDTH * 2;
+            setTimeout(() => { track.style.scrollBehavior = 'auto'; }, 520);
+        });
+    }
+    </script>
+</body>
+</html>

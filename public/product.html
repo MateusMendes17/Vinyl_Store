@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinyl Haven | Product</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <style>
+        /* ── Page layout ── */
+        .product-page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding-top: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ── Left: immersive image panel ── */
+        .product-image-panel {
+            position: sticky;
+            top: 80px;
+            height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            overflow: hidden;
+        }
+
+        .product-image-panel::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            background: var(--cover-bg, #111) center / cover no-repeat;
+            filter: blur(40px) saturate(1.4) brightness(0.25);
+            transform: scale(1.1);
+            z-index: 0;
+            transition: background 0.8s ease;
+        }
+
+        .product-image-panel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at center, transparent 40%, rgba(8,8,8,0.7) 100%),
+                linear-gradient(to right, transparent 60%, var(--bg) 100%);
+            z-index: 1;
+        }
+
+        .product-cover-wrap {
+            position: relative;
+            z-index: 2;
+            width: min(420px, 80%);
+            aspect-ratio: 1;
+        }
+
+        .product-cover {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 16px;
+            display: block;
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,0.06),
+                0 40px 80px rgba(0,0,0,0.7),
+                0 8px 24px rgba(0,0,0,0.5);
+            animation: coverReveal 0.9s 0.2s cubic-bezier(0.16,1,0.3,1) both;
+            transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        .product-cover:hover { transform: scale(1.03) rotate(-1deg); }
+
+        @keyframes coverReveal {
+            from { opacity: 0; transform: scale(0.88) translateY(30px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .product-vinyl-disc {
+            position: absolute;
+            right: -18%;
+            top: 50%;
+            transform: translateY(-50%) translateX(0px);
+            width: 84%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at center, #1a1a1a 0%, #1a1a1a 12%, transparent 12.5%),
+                repeating-conic-gradient(from 0deg, #0e0e0e 0deg 2deg, #1a1a1a 2deg 4deg);
+            box-shadow:
+                0 0 0 2px rgba(255,255,255,0.03),
+                0 30px 60px rgba(0,0,0,0.9);
+            animation: discReveal 1s 0.5s cubic-bezier(0.16,1,0.3,1) both, spinSlow 18s linear infinite;
+            z-index: 1;
+        }
+
+        .product-vinyl-disc::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 22%;
+            height: 22%;
+            border-radius: 50%;
+            background: radial-gradient(circle, #2a2a2a 0%, #111 70%);
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        @keyframes discReveal {
+            from { opacity: 0; right: -5%; }
+            to   { opacity: 1; right: -18%; }
+        }
+
+        @keyframes spinSlow {
+            from { transform: translateY(-50%) rotate(0deg); }
+            to   { transform: translateY(-50%) rotate(360deg); }
+        }
+
+        .track-count-tag {
+            position: absolute;
+            bottom: 12%;
+            left: 8%;
+            z-index: 3;
+            background: rgba(8,8,8,0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            padding: 1rem 1.4rem;
+            animation: floatTag 3.5s ease-in-out infinite, fadeUp 0.8s 0.8s both;
+        }
+
+        .track-count-tag span {
+            display: block;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .track-count-tag small {
+            font-size: 0.68rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        @keyframes floatTag {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-8px); }
+        }
+
+        /* ── Right: info panel ── */
+        .product-info-panel {
+            padding: 5rem 5rem 5rem 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .product-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            margin-bottom: 3rem;
+            transition: color 0.3s, gap 0.3s;
+            animation: fadeUp 0.6s 0.1s both;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .product-back-btn::before { content: '←'; transition: transform 0.3s; }
+        .product-back-btn:hover { color: var(--text); gap: 0.8rem; }
+        .product-back-btn:hover::before { transform: translateX(-4px); }
+
+        .product-artist {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            animation: fadeUp 0.7s 0.25s both;
+        }
+
+        .product-artist::before { content: ''; width: 28px; height: 1px; background: var(--accent); }
+
+        .product-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.2rem, 5.5vw, 5.5rem);
+            line-height: 0.92;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+            animation: fadeUp 0.8s 0.35s both;
+        }
+
+        .product-rule {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            animation: fadeUp 0.7s 0.45s both;
+        }
+
+        .product-rule::before,
+        .product-rule::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        .product-rule-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .product-price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            animation: fadeUp 0.7s 0.5s both;
+        }
+
+        .product-price {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.8rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+
+        .product-price-currency {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            align-self: flex-start;
+            padding-top: 0.3rem;
+        }
+
+        .product-stock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border: 1px solid rgba(34,197,94,0.3);
+            background: rgba(34,197,94,0.08);
+            color: #22c55e;
+            margin-bottom: 2rem;
+            animation: fadeUp 0.7s 0.55s both;
+        }
+
+        .product-stock-badge.out {
+            border-color: rgba(239,68,68,0.3);
+            background: rgba(239,68,68,0.08);
+            color: #ef4444;
+        }
+
+        .product-stock-badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor;
+            animation: pulseDot 2s ease-in-out infinite;
+        }
+
+        .product-description {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.85;
+            margin-bottom: 2.5rem;
+            max-width: 440px;
+            animation: fadeUp 0.7s 0.6s both;
+        }
+
+        .product-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin-bottom: 2.5rem;
+            animation: fadeUp 0.7s 0.65s both;
+        }
+
+        .feature-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.65rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            letter-spacing: 0.04em;
+            transition: border-color 0.3s, background 0.3s;
+        }
+
+        .feature-pill:hover {
+            border-color: rgba(255,61,46,0.2);
+            background: rgba(255,61,46,0.04);
+        }
+
+        .feature-pill-icon { font-size: 0.9rem; opacity: 0.7; }
+
+        /* Buy row */
+        .product-buy-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            animation: fadeUp 0.8s 0.75s both;
+        }
+
+        .qty-selector {
+            display: flex;
+            align-items: center;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            overflow: hidden;
+            height: 52px;
+        }
+
+        .qty-btn {
+            background: none; border: none; color: var(--text-muted);
+            font-size: 1.1rem; cursor: pointer; padding: 0 1.2rem;
+            height: 100%; transition: color 0.2s, background 0.2s;
+            display: flex; align-items: center; font-family: 'DM Sans', sans-serif;
+        }
+
+        .qty-btn:hover { color: var(--accent); background: rgba(255,61,46,0.06); }
+        .qty-btn:disabled { opacity: 0.3; cursor: default; }
+
+        .qty-divider { width: 1px; height: 60%; background: var(--border); }
+
+        .qty-input {
+            width: 44px; text-align: center; font-size: 1rem;
+            font-weight: 600; background: none; border: none;
+            color: var(--text); padding: 0; pointer-events: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .add-to-cart-main {
+            flex: 1; height: 52px; padding: 0 2rem;
+            background: var(--accent); border: none; color: white;
+            font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+            font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+            border-radius: 12px; cursor: pointer; position: relative;
+            overflow: hidden; transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+            display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+        }
+
+        .add-to-cart-main:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(255,61,46,0.35); }
+        .add-to-cart-main:active { transform: scale(0.98); }
+        .add-to-cart-main.success { background: #22c55e; }
+
+        .wishlist-btn {
+            width: 52px; height: 52px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            color: var(--text-muted);
+        }
+
+        .wishlist-btn:hover { border-color: rgba(239,68,68,0.4); color: #ef4444; transform: scale(1.08); }
+        .wishlist-btn.active { background: rgba(239,68,68,0.1); border-color: #ef4444; color: #ef4444; }
+
+        @media (max-width: 900px) {
+            .product-page { grid-template-columns: 1fr; }
+            .product-image-panel { position: relative; top: 0; height: 55vw; min-height: 300px; }
+            .product-info-panel { padding: 2rem 1.5rem 4rem; }
+            .product-title { font-size: clamp(2.5rem, 10vw, 4rem); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">VINYL <span>HAVEN</span></div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="/">Home</a></li>
+            <li><a href="/shop">Shop</a></li>
+            <li id="loginItem"><a href="/login" class="login-btn">Login</a></li>
+        </ul>
+    </nav>
+
+    <main class="product-page" id="productPage">
+        </main>
+
+    <script src="vinyl-interactions.js"></script>
+    <script src="script.js"></script>
+    <script>
+    async function renderProductPage() {
+        const page = document.getElementById('productPage');
+        if (!page) return;
+
+        const vinylId = new URLSearchParams(window.location.search).get('id');
+        if (!vinylId) { page.innerHTML = '<div class="empty-state" style="grid-column:1/-1;margin:auto;">Product not found.</div>'; return; }
+
+        try {
+            if (!globalVinyls.length) {
+                const r = await fetch('/api/employee/vinyls');
+                globalVinyls = await r.json();
+            }
+            const vinyl = globalVinyls.find(v => v.id == vinylId);
+            if (!vinyl) { page.innerHTML = '<div class="empty-state" style="grid-column:1/-1;margin:auto;">Product not found.</div>'; return; }
+
+            const imgSrc = vinyl.cover_image || vinyl.cover_url || 'https://via.placeholder.com/800';
+            const maxQty = vinyl.stock_quantity;
+            const isOut  = maxQty <= 0;
+            const stockText = isOut ? 'Out of Stock' : `In Stock — ${maxQty} units`;
+
+            page.innerHTML = `
+                <div class="product-image-panel" id="imgPanel" style="--cover-bg: url('${imgSrc}')">
+                    <div class="product-cover-wrap">
+                        <div class="product-vinyl-disc"></div>
+                        <img class="product-cover" src="${imgSrc}" alt="${vinyl.title}" id="coverImg">
+                    </div>
+                    <div class="track-count-tag">
+                        <span>${maxQty}</span>
+                        <small>Units left</small>
+                    </div>
+                </div>
+
+                <div class="product-info-panel">
+                    <button class="product-back-btn" onclick="window.history.back()">Back</button>
+                    <p class="product-artist">${vinyl.artist}</p>
+                    <h1 class="product-title">${vinyl.title}</h1>
+                    <div class="product-rule"><div class="product-rule-dot"></div></div>
+                    <div class="product-price-row">
+                        <span class="product-price-currency">$</span>
+                        <span class="product-price">${parseFloat(vinyl.price).toFixed(2)}</span>
+                    </div>
+                    <div class="product-stock-badge ${isOut ? 'out' : ''}">${stockText}</div>
+                    <p class="product-description">
+                        Experience the raw, high-fidelity sound of <strong style="color:var(--text)">${vinyl.title}</strong> by <strong style="color:var(--text)">${vinyl.artist}</strong>.
+                    </p>
+                    <div class="product-features">
+                        <div class="feature-pill"><span class="feature-pill-icon">🎵</span> 180g Pressing</div>
+                        <div class="feature-pill"><span class="feature-pill-icon">📦</span> Ships in 24h</div>
+                    </div>
+                    <div class="product-buy-row">
+                        <div class="qty-selector">
+                            <button class="qty-btn" onclick="changeQty(-1,${maxQty})" ${isOut?'disabled':''}>−</button>
+                            <div class="qty-divider"></div>
+                            <input class="qty-input" type="text" id="buyQuantity" value="1" readonly>
+                            <div class="qty-divider"></div>
+                            <button class="qty-btn" onclick="changeQty(1,${maxQty})" ${isOut?'disabled':''}>+</button>
+                        </div>
+                        <button class="add-to-cart-main" id="addCartMain" onclick="handleAddToCart(${vinyl.id})" ${isOut?'disabled':''}>
+                            <span id="addCartLabel">${isOut ? 'Out of Stock' : 'Add to Cart'}</span>
+                        </button>
+                        <button class="wishlist-btn" id="wishlistBtn" onclick="toggleWishlist(this)" title="Save for later">♡</button>
+                    </div>
+                </div>`;
+
+            document.getElementById('imgPanel').style.setProperty('--cover-bg', `url('${imgSrc}')`);
+            
+            // Verifica se o disco já é favorito
+            await checkCurrentWishlist();
+
+            const cover = document.getElementById('coverImg');
+            window.addEventListener('mousemove', e => {
+                const cx = (e.clientX / window.innerWidth  - 0.5) * 12;
+                const cy = (e.clientY / window.innerHeight - 0.5) * 8;
+                cover.style.transform = `perspective(800px) rotateY(${cx}deg) rotateX(${-cy}deg) scale(1.03)`;
+            });
+
+        } catch (err) { console.error(err); }
+    }
+
+    async function handleAddToCart(vinylId) {
+        const btn = document.getElementById('addCartMain');
+        const label = document.getElementById('addCartLabel');
+        await addToCart(vinylId);
+        btn.classList.add('success');
+        label.textContent = '✓ Added to Cart';
+        setTimeout(() => { btn.classList.remove('success'); label.textContent = 'Add to Cart'; }, 2000);
+    }
+
+    // Lógica persistente da Wishlist
+    async function toggleWishlist(btn) {
+        const vinylId = new URLSearchParams(window.location.search).get('id');
+        const userStr = localStorage.getItem('user');
+        
+        if (!userStr) {
+            showToast("Please login to save favorites", "info");
+            return;
+        }
+        const user = JSON.parse(userStr);
+
+        try {
+            const res = await fetch('/api/user/wishlist/toggle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: user.id, vinylId: vinylId })
+            });
+            const data = await res.json();
+            
+            const active = data.status === 'added';
+            btn.classList.toggle('active', active);
+            btn.textContent = active ? '♥' : '♡';
+            showToast(active ? "Added to Wishlist!" : "Removed from Wishlist", active ? "success" : "info");
+
+        } catch (err) { console.error(err); }
+    }
+
+    async function checkCurrentWishlist() {
+        const vinylId = new URLSearchParams(window.location.search).get('id');
+        const userStr = localStorage.getItem('user');
+        if (!userStr || !vinylId) return;
+        const user = JSON.parse(userStr);
+
+        try {
+            const res = await fetch(`/api/user/wishlist/${user.id}`);
+            if (res.ok) {
+                const wishlist = await res.json();
+                const isFavorited = wishlist.some(item => item.id == vinylId);
+                const btn = document.getElementById('wishlistBtn');
+                if (btn && isFavorited) {
+                    btn.classList.add('active');
+                    btn.textContent = '♥';
+                }
+            }
+        } catch (err) { console.error(err); }
+    }
+    </script>
+</body>
+</html>

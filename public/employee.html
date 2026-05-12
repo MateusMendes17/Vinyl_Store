@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinyl Haven | Staff Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <style>
+        .clickable-row { cursor: pointer; transition: background 0.2s; }
+        .clickable-row:hover { background: rgba(255, 61, 46, 0.1) !important; }
+        
+        .tab-btn.active {
+            background: var(--accent) !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            border-bottom: 2px solid white;
+        }
+
+        .btn-sm:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: var(--border);
+            color: var(--text-muted);
+        }
+
+        /* Estilos para os estados das encomendas */
+        .status-pill { padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; }
+        .status-processing { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .status-completed { background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); }
+        .status-refused { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+    </style>
+</head>
+<body class="auth-body">
+
+    <nav class="navbar">
+        <div class="logo">VINYL <span>HAVEN</span></div>
+        <ul class="nav-links">
+            <li><a href="/">Back to Store</a></li>
+            <li><a href="/profile">My Profile</a></li>
+            <li><a href="#" onclick="logout()" class="logout-btn">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="glass-container panel" style="margin-top:100px;margin-bottom:3rem">
+
+        <div class="panel-header">
+            <h2>Staff <span>Panel</span></h2>
+            <div class="tab-bar" style="margin-bottom:0">
+                <button id="tabOrders"    class="tab-btn active" onclick="switchTab('orders')">Orders</button>
+                <button id="tabCustomers" class="tab-btn"        onclick="switchTab('customers')">Customers</button>
+                <button id="tabVinyls"    class="tab-btn"        onclick="switchTab('vinyls')">Vinyl Catalog</button>
+            </div>
+        </div>
+
+        <div id="ordersSection">
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr><td colspan="5" class="empty-state">Loading orders…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="customersSection" style="display:none">
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTableBody">
+                        <tr><td colspan="3" class="empty-state">Loading customers…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="vinylsSection" style="display:none">
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem; gap:1rem; flex-wrap: wrap;">
+                <div class="search-wrap" style="flex:1; min-width: 200px; margin-bottom:0;">
+                    <input type="text" id="searchVinylsInput" onkeyup="filterStaffVinyls()" placeholder="Search catalog by title or artist...">
+                </div>
+                <button id="outOfStockBtn" class="btn-sm" onclick="toggleOutOfStockFilter()" style="white-space:nowrap; border-color: #ef4444; color: #ef4444;">Out of Stock</button>
+                <button onclick="toggleAddForm()" class="btn-sm solid" id="addVinylToggle" style="white-space:nowrap;">+ Add Vinyl</button>
+            </div>
+
+            <div class="inline-form" id="addVinylForm" style="display:none">
+                <h3 style="margin-bottom:1rem; font-family:'Bebas Neue',sans-serif; color:var(--accent);">Add New Vinyl</h3>
+                <form id="addVinylFormInner">
+                    <div class="form-row">
+                        <div style="flex:1"><label class="form-label">Album Title</label><input type="text" id="vTitle" required></div>
+                        <div style="flex:1"><label class="form-label">Artist</label><input type="text" id="vArtist" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div style="flex:1"><label class="form-label">Price ($)</label><input type="number" id="vPrice" step="0.01" required></div>
+                        <div style="flex:1"><label class="form-label">Stock Quantity</label><input type="number" id="vStock" required></div>
+                    </div>
+                    <label class="form-label">Cover Image</label>
+                    <input type="file" id="vImage" accept="image/*">
+                    <div style="display:flex;gap:0.75rem;margin-top:1.4rem">
+                        <button type="submit" class="btn-sm solid" style="flex:1">Save Vinyl</button>
+                        <button type="button" onclick="toggleAddForm()" class="btn-sm" style="flex:1">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="inline-form" id="editVinylForm" style="display:none; border-color: var(--accent);">
+                <h3 style="margin-bottom:1rem; font-family:'Bebas Neue',sans-serif; color:var(--accent);">Edit Vinyl</h3>
+                <form id="editVinylFormInner">
+                    <input type="hidden" id="editVId">
+                    <div class="form-row">
+                        <div style="flex:1"><label class="form-label">Album Title</label><input type="text" id="editVTitle" required></div>
+                        <div style="flex:1"><label class="form-label">Artist</label><input type="text" id="editVArtist" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div style="flex:1"><label class="form-label">Price ($)</label><input type="number" id="editVPrice" step="0.01" required></div>
+                        <div style="flex:1"><label class="form-label">Stock Quantity</label><input type="number" id="editVStock" required></div>
+                    </div>
+                    <label class="form-label" style="color: var(--accent);">Update Image (Optional)</label>
+                    <input type="file" id="editVImage" accept="image/*">
+                    <div style="display:flex;gap:0.75rem;margin-top:1.4rem">
+                        <button type="submit" class="btn-sm solid" style="flex:1">Update Vinyl</button>
+                        <button type="button" onclick="closeEditForm()" class="btn-sm" style="flex:1">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Cover</th>
+                            <th>Title & Artist</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vinylsTableBody">
+                        <tr><td colspan="5" class="empty-state">Loading catalog…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="paginationControls" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;"></div>
+        </div>
+    </div>
+
+    <script src="vinyl-interactions.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let allStaffVinyls = [];
+        let filteredStaffVinyls = [];
+        let currentPage = 1;
+        const rowsPerPage = 5; 
+        let showOutOfStockOnly = false; 
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userStr = localStorage.getItem('user');
+            if (!userStr) return window.location.href = '/login';
+            const user = JSON.parse(userStr);
+            if (user.role !== 2 && user.role !== 1) return window.location.href = '/';
+            
+            fetchStaffOrders(); // Carregar encomendas primeiro
+            fetchCustomers();
+            fetchVinyls();
+        });
+
+        function switchTab(tab) {
+            document.getElementById('ordersSection').style.display = tab === 'orders' ? 'block' : 'none';
+            document.getElementById('customersSection').style.display = tab === 'customers' ? 'block' : 'none';
+            document.getElementById('vinylsSection').style.display = tab === 'vinyls' ? 'block' : 'none';
+            
+            document.getElementById('tabOrders').classList.toggle('active', tab === 'orders');
+            document.getElementById('tabCustomers').classList.toggle('active', tab === 'customers');
+            document.getElementById('tabVinyls').classList.toggle('active', tab === 'vinyls');
+
+            if(tab === 'orders') fetchStaffOrders();
+        }
+
+        async function fetchStaffOrders() {
+            try {
+                const res = await fetch('/api/staff/orders');
+                const orders = await res.json();
+                const tbody = document.getElementById('ordersTableBody');
+                tbody.innerHTML = '';
+
+                if (orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No orders found.</td></tr>';
+                    return;
+                }
+
+                orders.forEach(o => {
+                    const statusClass = `status-${o.status.toLowerCase()}`;
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="td-id">#${o.id}</td>
+                            <td class="td-name">${o.customer_name}</td>
+                            <td class="td-price">$${o.total}</td>
+                            <td><span class="status-pill ${statusClass}">${o.status}</span></td>
+                            <td>
+                                ${o.status === 'Processing' ? `
+                                    <button onclick="updateOrderStatus(${o.id}, 'Completed')" class="btn-sm solid" style="background:#22c55e; border:none; margin-right:5px">Accept</button>
+                                    <button onclick="updateOrderStatus(${o.id}, 'Refused')" class="btn-sm" style="color:#ef4444; border-color:#ef4444">Refuse</button>
+                                ` : '—'}
+                            </td>
+                        </tr>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function updateOrderStatus(orderId, newStatus) {
+            if (!confirm(`Mark order #${orderId} as ${newStatus}?`)) return;
+            try {
+                const res = await fetch(`/api/staff/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                if (res.ok) {
+                    if(typeof showToast === 'function') showToast(`Order #${orderId} marked as ${newStatus}!`, 'success');
+                    fetchStaffOrders();
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // --- Resto das tuas funções originais ---
+        function filterStaffVinyls() {
+            const term = document.getElementById('searchVinylsInput').value.toLowerCase();
+            filteredStaffVinyls = allStaffVinyls.filter(v => {
+                const matchText = v.title.toLowerCase().includes(term) || v.artist.toLowerCase().includes(term);
+                const matchStock = showOutOfStockOnly ? v.stock_quantity <= 0 : true;
+                return matchText && matchStock;
+            });
+            currentPage = 1; 
+            renderStaffVinylsTable();
+        }
+
+        function toggleOutOfStockFilter() {
+            showOutOfStockOnly = !showOutOfStockOnly;
+            const btn = document.getElementById('outOfStockBtn');
+            if (showOutOfStockOnly) {
+                btn.classList.add('solid');
+                btn.style.background = '#ef4444';
+                btn.style.color = 'white';
+                btn.innerHTML = '✓ Out of Stock';
+            } else {
+                btn.classList.remove('solid');
+                btn.style.background = 'transparent';
+                btn.style.color = '#ef4444';
+                btn.innerHTML = 'Out of Stock';
+            }
+            filterStaffVinyls();
+        }
+
+        function renderStaffVinylsTable() {
+            const tbody = document.getElementById('vinylsTableBody');
+            tbody.innerHTML = '';
+            if (filteredStaffVinyls.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No items found.</td></tr>';
+                renderPagination(0);
+                return;
+            }
+            const totalPages = Math.ceil(filteredStaffVinyls.length / rowsPerPage);
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const items = filteredStaffVinyls.slice(startIndex, startIndex + rowsPerPage);
+
+            items.forEach(v => {
+                const stockStyle = v.stock_quantity <= 0 ? 'color: #ef4444; font-weight: bold;' : '';
+                tbody.innerHTML += `
+                    <tr class="clickable-row" onclick="openEditForm(${v.id}, '${v.title.replace(/'/g, "\\'")}', '${v.artist.replace(/'/g, "\\'")}', ${v.price}, ${v.stock_quantity})">
+                        <td><img src="${v.cover_image || 'https://via.placeholder.com/44'}" class="vinyl-thumb"></td>
+                        <td><div class="td-name">${v.title}</div><div class="td-sub">${v.artist}</div></td>
+                        <td class="td-price">$${v.price}</td>
+                        <td style="${stockStyle}">${v.stock_quantity} units</td>
+                        <td><button onclick="event.stopPropagation(); deleteVinyl(${v.id})" class="btn-sm danger">Delete</button></td>
+                    </tr>`;
+            });
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const controls = document.getElementById('paginationControls');
+            if (totalPages <= 1) { controls.innerHTML = ''; return; }
+            controls.innerHTML = `
+                <button class="btn-sm" onclick="changePage(-1)" ${currentPage === 1 ? 'disabled' : ''}>← Prev</button>
+                <span style="color: var(--text-sub); font-size: 0.85rem;">PAGE ${currentPage} OF ${totalPages}</span>
+                <button class="btn-sm" onclick="changePage(1)" ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>`;
+        }
+
+        function changePage(dir) { currentPage += dir; renderStaffVinylsTable(); }
+        async function fetchCustomers() { try { const res = await fetch('/api/employee/customers'); const data = await res.json(); const tbody = document.getElementById('customersTableBody'); tbody.innerHTML = ''; data.forEach(c => { tbody.innerHTML += `<tr><td class="td-id">#${c.id}</td><td class="td-name">${c.full_name}</td><td>${c.email}</td></tr>`; }); } catch (e) { console.error(e); } }
+        async function fetchVinyls() { try { const res = await fetch('/api/employee/vinyls'); allStaffVinyls = await res.json(); filterStaffVinyls(); } catch (e) { console.error(e); } }
+        function toggleAddForm() { const f = document.getElementById('addVinylForm'); const b = document.getElementById('addVinylToggle'); const open = f.style.display === 'none'; f.style.display = open ? 'block' : 'none'; b.textContent = open ? '✕ Close' : '+ Add Vinyl'; }
+        function openEditForm(id, title, artist, price, stock) { document.getElementById('editVId').value = id; document.getElementById('editVTitle').value = title; document.getElementById('editVArtist').value = artist; document.getElementById('editVPrice').value = price; document.getElementById('editVStock').value = stock; document.getElementById('editVinylForm').style.display = 'block'; }
+        function closeEditForm() { document.getElementById('editVinylForm').style.display = 'none'; }
+        
+        document.getElementById('addVinylFormInner').addEventListener('submit', async e => {
+            e.preventDefault();
+            const fd = new FormData();
+            fd.append('title', document.getElementById('vTitle').value);
+            fd.append('artist', document.getElementById('vArtist').value);
+            fd.append('price', document.getElementById('vPrice').value);
+            fd.append('stock_quantity', document.getElementById('vStock').value);
+            const img = document.getElementById('vImage').files[0];
+            if (img) fd.append('cover_image', img);
+            const res = await fetch('/api/employee/vinyls', { method:'POST', body: fd });
+            if (res.ok) { toggleAddForm(); fetchVinyls(); }
+        });
+
+        document.getElementById('editVinylFormInner').addEventListener('submit', async e => {
+            e.preventDefault();
+            const id = document.getElementById('editVId').value;
+            const fd = new FormData();
+            fd.append('title', document.getElementById('editVTitle').value);
+            fd.append('artist', document.getElementById('editVArtist').value);
+            fd.append('price', document.getElementById('editVPrice').value);
+            fd.append('stock_quantity', document.getElementById('editVStock').value);
+            const img = document.getElementById('editVImage').files[0];
+            if (img) fd.append('cover_image', img);
+            const res = await fetch(`/api/employee/vinyls/${id}`, { method:'PUT', body: fd });
+            if (res.ok) { closeEditForm(); fetchVinyls(); }
+        });
+
+        async function deleteVinyl(id) { if (confirm('Delete?')) { await fetch(`/api/employee/vinyls/${id}`, { method:'DELETE' }); fetchVinyls(); } }
+        function logout() { localStorage.removeItem('user'); window.location.href = '/'; }
+    </script>
+</body>
+</html>
